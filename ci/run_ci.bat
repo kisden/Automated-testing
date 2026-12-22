@@ -6,6 +6,11 @@ cd /d "%WORKSPACE%"
 
 if "%PYTHON_EXE%"=="" set "PYTHON_EXE=python"
 
+rem keep the CI python isolated from any outer tooling env
+set "PYTHONPATH="
+set "PYTHONHOME="
+set "PYTHONSTARTUP="
+
 echo [CI] Workspace: %CD%
 echo [CI] Python: %PYTHON_EXE%
 echo [CI] Step 1/2: run pytest
