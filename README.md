@@ -43,6 +43,7 @@ pythonproject/
 ├─ conftest.py               # 会话级清理、结束汇总打印
 ├─ testcase/conftest.py      # 会话级登录前置（自动写入 token）
 ├─ pytest.ini / run.py       # 配置与入口
+├─ ci/run_ci.bat             # Jenkins 构建入口（pytest + JUnit/Allure 产物）
 ├─ BUG_REPORT.md             # 缺陷报告（3 个服务端缺陷）
 └─ 使用前请阅读此文件.md     # 课程包原始说明
 ```
@@ -108,6 +109,21 @@ allure open ./report/html
 
 本机没有系统级 Java/Allure，因此使用本地 `tools/` 下的便携 JRE17 与 Allure 2.30，并用 `run_tests.bat` 一键完成「执行 → 生成报告 → 启动本地 8899 端口预览」（这两个文件是本地环境脚手架，不随仓库提交）。
 
+## 持续集成（Jenkins）
+
+使用本地 Jenkins（LTS 2.580，端口 8088）的 Freestyle 任务 `api-automation-regression` 实现持续回归：
+
+- **源码管理**：`https://github.com/kisden/Automated-testing.git`，分支 `*/main`，每次构建从 GitHub 拉取最新代码
+- **触发方式**：SCM 轮询 `H/5 * * * *`（约每 5 分钟检测一次提交）+ 每日定时 `H 2 * * *`
+- **构建步骤**：执行 `ci/run_ci.bat`（`pytest -q ./testcase --alluredir=./report/temp --clean-alluredir --junitxml=./report/results.xml`）
+- **结果发布**：
+  - JUnit 解析 `report/results.xml`，3 条失败用例使构建标记为 **UNSTABLE**（非 ERROR），保留用例明细；
+  - Allure Jenkins Plugin 生成可视化报告并挂到构建页（`/job/api-automation-regression/<build>/allure/`）；
+  - `report/html/**` 归档为构建产物。
+- **最近一次构建**：23 条用例，20 通过 / 3 失败（对应 BUG-001 ~ BUG-003），Allure 报告生成成功，构建结果为 UNSTABLE。
+
+> 说明：Jenkins 本身、插件与 `ci/run_ci.bat` 所需的 Python/Java 路径属于本地环境配置，不在本仓库中；`ci/run_ci.bat` 已做 ASCII 化并清理 `PYTHONPATH` 等外部环境变量，保证可重复执行。
+
 ## 测试结果
 
 最近一次执行（2026-12-22）：**23 条用例，20 通过，3 失败**。
@@ -130,6 +146,7 @@ allure open ./report/html
   - 新增 `test_productList.py::test_commit_order_negative`，用 `@pytest.mark.run(order=5)` 排在支付用例之后，避免新订单覆盖旧订单导致状态污染。
 - **修正原始用例数据问题**：`testcase/Single interface/deleteUser.yaml` 的「无效删除用户·userid为空」原本填的是不存在的 id（与上一条同参），导致 Allure 按 `historyId` 去重后只显示 18 条；先用 curl 确认 `user_id=''` 的实际返回再改数据，修正后报告总数为 19（加负向用例后为 23）。
 - **建立本地运行链路**：本地新增 `run_tests.bat`，并配置便携 JRE17 / Allure 2.30（不改动项目源码）。
+- **接入 Jenkins 持续集成**：编写 `ci/run_ci.bat`；在本地 Jenkins 创建 Freestyle 任务，配置 Git SCM 拉取本仓库、SCM 轮询与每日定时触发、JUnit + Allure 报告发布与产物归档；3 条失败用例通过 JUnit 将构建置为 UNSTABLE。
 - **输出缺陷文档**：`BUG_REPORT.md`（3 条自动化用例发现的服务端缺陷）。
 
 ## 已知限制与框架隐患
