@@ -13,10 +13,7 @@ echo [CI] Step 1/2: run pytest
 set "RC=%ERRORLEVEL%"
 echo [CI] pytest exit code: %RC%
 
-echo [CI] Step 2/2: allure results generated for post-build publisher
-if exist report\temp (
-  for /f %%i in ('dir /b report\temp ^| find /c /v ""') do echo [CI] allure result files: %%i
-)
-
+echo [CI] Step 2/2: allure results are generated for the post-build publisher
+if not exist report\temp echo [CI] WARN: report\temp not found
 if not "%RC%"=="0" echo [CI] WARN: test failures detected (expected: 3 known defects), JUnit publisher marks the build UNSTABLE
 exit /b 0
