@@ -94,3 +94,17 @@
         timeStamp: ${timestamp()}
       validation:
         - eq: { 'status': '0' }
+- baseInfo:
+    api_name: 校验订单状态（负向）
+    url: /coupApply/cms/checkOrderStatus
+    method: post
+    header:
+      Content-Type: application/json;charset=UTF-8
+  testCase:
+    - case_name: 校验订单状态·订单号不存在
+      json:
+        orderNumber: NOTEXIST_123456789
+        timeStamp: ${timestamp()}
+      validation:
+        - eq: { 'error_code': '4000' }
+        - contains: { 'error': '订单编号不存在' }

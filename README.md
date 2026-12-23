@@ -35,7 +35,8 @@ pythonproject/
 ├─ conf/                     # 配置（config.ini 中的 BaseUrl 等）
 ├─ data/loginName.yaml       # 登录前置账号
 ├─ testcase/                 # 用例（YAML + test_*.py）
-│  ├─ ProductManager/        #   商品、下单、支付（含负向下单）
+│  ├─ Login/                 #   登录负向（密码错误、用户名不存在）
+│  ├─ ProductManager/        #   商品、下单、支付（含负向下单与支付负向）
 │  ├─ Single interface/      #   用户增删改查单接口用例
 │  └─ Business interface/    #   业务链路（列表→详情→下单→支付→查状态）
 ├─ report/                   # 执行产物（temp 为原始结果，html 为 Allure 报告）
@@ -54,29 +55,30 @@ pythonproject/
 
 | 模块 | 接口 | 方法 | 覆盖方式 |
 |---|---|---|---|
-| 登录 | `/dar/user/login` | POST | 会话前置（`testcase/conftest.py`，每次运行自动登录并写入 token） |
+| 登录 | `/dar/user/login` | POST | 会话前置（`testcase/conftest.py`，每次运行自动登录并写入 token）+ 2 条负向（密码错误 / 用户名不存在） |
 | 商品 | `/coupApply/cms/goodsList` | GET | 单接口 + 业务链路 |
 | 商品 | `/coupApply/cms/productDetail` | POST | 单接口 + 业务链路 |
 | 订单 | `/coupApply/cms/placeAnOrder` | POST | 正向 + 3 条负向（数量 0 / -1 / 999999） |
-| 订单 | `/coupApply/cms/orderPay` | POST | 正向 + 重复支付负向 |
-| 订单 | `/coupApply/cms/checkOrderStatus` | POST | 业务链路 |
+| 订单 | `/coupApply/cms/orderPay` | POST | 正向 + 3 条负向（重复支付 / 订单号不存在 / 缺少订单号） |
+| 订单 | `/coupApply/cms/checkOrderStatus` | POST | 业务链路（正向 + 订单号不存在负向） |
 | 用户 | `/dar/user/addUser` | POST | 1 正向 + 3 负向（缺 token / 缺 username / 缺 role_id） |
-| 用户 | `/dar/user/updateUser` | POST | 单接口 |
+| 用户 | `/dar/user/updateUser` | POST | 1 正向 + 1 负向（用户不存在） |
 | 用户 | `/dar/user/deleteUser` | POST | 1 正向 + 3 负向（id 不存在 / id 为空 / 缺必填参数） |
-| 用户 | `/dar/user/queryUser` | POST | 单接口 |
+| 用户 | `/dar/user/queryUser` | POST | 1 正向 + 1 负向（用户不存在） |
 
 > 请求方式：GET、POST 两种。接口地址配置在 `conf/config.ini` 的 `BaseUrl`，用例 YAML 里只写相对路径。
 
-### 用例统计（23 条，对应 pytest 实际收集数）
+### 用例统计（30 条，对应 pytest 实际收集数）
 
 | 套件（目录） | 用例数 | 通过 | 失败（对应缺陷） |
 |---|---:|---:|---:|
-| `testcase/ProductManager` | 7 | 5 | 2（BUG-001、BUG-002） |
-| `testcase/Single interface` | 10 | 10 | 0 |
-| `testcase/Business interface` | 6 | 5 | 1（BUG-003） |
-| **合计** | **23** | **20** | **3** |
+| `testcase/Login` | 2 | 2 | 0 |
+| `testcase/ProductManager` | 9 | 7 | 2（BUG-001、BUG-002） |
+| `testcase/Single interface` | 12 | 12 | 0 |
+| `testcase/Business interface` | 7 | 6 | 1（BUG-003） |
+| **合计** | **30** | **27** | **3** |
 
-说明：YAML 中另有 `apiType.yaml`、`login_dw.yaml` 两个文件，在 `test_productList.py` 中被注释、未接入执行，不计入 23 条。
+说明：YAML 中另有 `apiType.yaml`、`login_dw.yaml` 两个文件，在 `test_productList.py` 中被注释、未接入执行，不计入 30 条。
 
 ### 断言与参数传递
 
@@ -120,13 +122,13 @@ allure open ./report/html
   - JUnit 解析 `report/results.xml`，3 条失败用例使构建标记为 **UNSTABLE**（非 ERROR），保留用例明细；
   - Allure Jenkins Plugin 生成可视化报告并挂到构建页（`/job/api-automation-regression/<build>/allure/`）；
   - `report/html/**` 归档为构建产物。
-- **最近一次构建**：23 条用例，20 通过 / 3 失败（对应 BUG-001 ~ BUG-003），Allure 报告生成成功，构建结果为 UNSTABLE。
+- **最近一次构建**：30 条用例，27 通过 / 3 失败（对应 BUG-001 ~ BUG-003），Allure 报告生成成功，构建结果为 UNSTABLE。
 
 > 说明：Jenkins 本身、插件与 `ci/run_ci.bat` 所需的 Python/Java 路径属于本地环境配置，不在本仓库中；`ci/run_ci.bat` 已做 ASCII 化并清理 `PYTHONPATH` 等外部环境变量，保证可重复执行。
 
 ## 测试结果
 
-最近一次执行（2026-12-22）：**23 条用例，20 通过，3 失败**。
+最近一次执行（2026-12-23）：**30 条用例，27 通过，3 失败**。
 
 3 条失败不是用例写错，而是负向用例发现的服务端缺陷：
 
@@ -144,7 +146,14 @@ allure open ./report/html
   - 新增 `testcase/ProductManager/commitOrder_negative.yaml`：下单数量为 `0`（边界/空值，通过）、`-1`（负数，暴露 BUG-001）、`999999`（超库存，暴露 BUG-002）；
   - 在 `testcase/Business interface/BusinessScenario.yml` 的「订单支付」后新增「重复支付」块（暴露 BUG-003）；
   - 新增 `test_productList.py::test_commit_order_negative`，用 `@pytest.mark.run(order=5)` 排在支付用例之后，避免新订单覆盖旧订单导致状态污染。
-- **修正原始用例数据问题**：`testcase/Single interface/deleteUser.yaml` 的「无效删除用户·userid为空」原本填的是不存在的 id（与上一条同参），导致 Allure 按 `historyId` 去重后只显示 18 条；先用 curl 确认 `user_id=''` 的实际返回再改数据，修正后报告总数为 19（加负向用例后为 23）。
+- **再扩充 7 条负向用例（23 → 30 条）**
+  - 新增 `testcase/Login/login_negative.yaml` 与 `testcase/Login/test_login.py`：`登录失败·密码错误`、`登录失败·用户名不存在`（`msg` 含「登录失败」，`msg_code=9001`）；
+  - `testcase/ProductManager/orderPay.yaml` 追加：`支付失败·订单号不存在`（`error_code=4000`）、`支付失败·缺少订单号`（`error_code=9001`）；
+  - `testcase/Business interface/BusinessScenario.yml` 末尾追加：`校验订单状态·订单号不存在`（`error_code=4000`）；
+  - `testcase/Single interface/queryUser.yaml` 追加：`无效查询·用户id不存在`（`msg_code=9001`）；
+  - `testcase/Single interface/updateUser.yaml` 追加：`无效修改·用户不存在`（`msg_code=9001`）；
+  - 以上 7 条均针对服务端已有校验逻辑，实测全部通过；失败仍为原 3 条（BUG-001 ~ BUG-003）。
+- **修正原始用例数据问题**：`testcase/Single interface/deleteUser.yaml` 的「无效删除用户·userid为空」原本填的是不存在的 id（与上一条同参），导致 Allure 按 `historyId` 去重后只显示 18 条；先用 curl 确认 `user_id=''` 的实际返回再改数据，修正后报告总数为 19（补充负向用例后为 30）。
 - **建立本地运行链路**：本地新增 `run_tests.bat`，并配置便携 JRE17 / Allure 2.30（不改动项目源码）。
 - **接入 Jenkins 持续集成**：编写 `ci/run_ci.bat`；在本地 Jenkins 创建 Freestyle 任务，配置 Git SCM 拉取本仓库、SCM 轮询与每日定时触发、JUnit + Allure 报告发布与产物归档；3 条失败用例通过 JUnit 将构建置为 UNSTABLE。
 - **输出缺陷文档**：`BUG_REPORT.md`（3 条自动化用例发现的服务端缺陷）。

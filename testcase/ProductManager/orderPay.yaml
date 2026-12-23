@@ -13,3 +13,18 @@
       validation:
         - contains: { 'message': '订单支付成功' }
         - contains: { 'error_code': '0000' }
+    - case_name: 支付失败·订单号不存在
+      json:
+        orderNumber: NOTEXIST_123456789
+        userId: '123'
+        timeStamp: ${timestamp()}
+      validation:
+        - eq: { 'error_code': '4000' }
+        - contains: { 'error': '订单编号或用户id不存在' }
+    - case_name: 支付失败·缺少订单号
+      json:
+        userId: '123'
+        timeStamp: ${timestamp()}
+      validation:
+        - eq: { 'error_code': '9001' }
+        - contains: { 'msg': '参数错误' }

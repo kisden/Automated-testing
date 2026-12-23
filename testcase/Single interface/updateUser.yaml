@@ -15,3 +15,13 @@
       validation:
         - contains: { 'status_code': 200 }
         - contains: { 'msg': '更新成功' }
+    - case_name: 无效修改·用户不存在
+      data:
+        username: no_such_user
+        password: tset6789#$123
+        role_id: 89588181111112343
+        dates: '2023-12-31'
+        phone: 13800000000
+      validation:
+        - contains: { 'msg': '更新失败' }
+        - eq: { 'msg_code': 9001 }
