@@ -122,13 +122,13 @@ allure open ./report/html
   - JUnit 解析 `report/results.xml`，3 条失败用例使构建标记为 **UNSTABLE**（非 ERROR），保留用例明细；
   - Allure Jenkins Plugin 生成可视化报告并挂到构建页（`/job/api-automation-regression/<build>/allure/`）；
   - `report/html/**` 归档为构建产物。
-- **最近一次构建**：30 条用例，27 通过 / 3 失败（对应 BUG-001 ~ BUG-003），Allure 报告生成成功，构建结果为 UNSTABLE。
+- **最近一次构建**：23 条用例版本（提交 `9356d51`），20 通过 / 3 失败（对应 BUG-001 ~ BUG-003），Allure 报告生成成功，构建结果为 UNSTABLE；仓库已扩充至 30 条（27 通过 / 3 失败），Jenkins 下次构建会自动拉取并执行 30 条。
 
 > 说明：Jenkins 本身、插件与 `ci/run_ci.bat` 所需的 Python/Java 路径属于本地环境配置，不在本仓库中；`ci/run_ci.bat` 已做 ASCII 化并清理 `PYTHONPATH` 等外部环境变量，保证可重复执行。
 
 ## 测试结果
 
-最近一次执行（2026-12-23）：**30 条用例，27 通过，3 失败**。
+最近一次本地全量执行（2026-12-23）：**30 条用例，27 通过，3 失败**（Jenkins 在下一次构建拉取新提交后同步为该版本）。
 
 3 条失败不是用例写错，而是负向用例发现的服务端缺陷：
 
