@@ -1,0 +1,6 @@
+# 移动端 UI 自动化测试依赖（Python 3.10+，实测 Python 3.13）
+pytest==7.4.4
+allure-pytest==2.16.2
+Appium-Python-Client==6.7.12
+selenium==4.55.0
+PyYAML==6.0.5

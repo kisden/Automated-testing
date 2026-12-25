@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# 运行产物（执行时重新生成）
+logs/
+report/
+
+# IDE / 系统
+.idea/
+.vscode/
+Thumbs.db

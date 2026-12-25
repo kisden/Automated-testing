@@ -1,15 +1,17 @@
-# Python 缓存与虚拟环境
+# ---- 本地环境脚手架（不属于仓库内容，不提交）----
+/.venv/
+/tools/
+/jenkins/
+/flaskServer/
+/output/
+/run_tests.bat
+/start_jenkins.bat
+
+# ---- 通用忽略 ----
 __pycache__/
 *.py[cod]
 .pytest_cache/
-venv/
-.venv/
-
-# 测试运行产物（每次执行会重新生成）
-report/
-logs/
-extract.yaml
-
-# IDE
+*.log
 .idea/
 .vscode/
+Thumbs.db

@@ -1,0 +1,84 @@
+# 商品与排序测试数据
+# 商品清单来自被测 App 源码 src/data/inventoryData.ts（共 6 个商品）
+
+products:
+  - name: "Sauce Labs Backpack"
+    price: 29.99
+    colors: ["black", "blue", "gray", "red"]
+  - name: "Sauce Labs Bike Light"
+    price: 9.99
+    colors: ["black"]
+  - name: "Sauce Labs Bolt T-Shirt"
+    price: 15.99
+    colors: ["black"]
+  - name: "Sauce Labs Fleece Jacket"
+    price: 49.99
+    colors: ["gray"]
+  - name: "Sauce Labs Onesie"
+    price: 7.99
+    colors: ["black", "gray", "red"]
+  - name: "Test.allTheThings() T-Shirt"
+    price: 15.99
+    colors: ["black", "gray", "red"]
+
+# 各种排序方式的期望结果（从默认状态「名称升序」出发，JS sort 为稳定排序，同价商品保持原有先后）
+orders:
+  name_asc:
+    option: "Name - Ascending"
+    names:
+      - "Sauce Labs Backpack"
+      - "Sauce Labs Bike Light"
+      - "Sauce Labs Bolt T-Shirt"
+      - "Sauce Labs Fleece Jacket"
+      - "Sauce Labs Onesie"
+      - "Test.allTheThings() T-Shirt"
+    prices: ["$29.99", "$9.99", "$15.99", "$49.99", "$7.99", "$15.99"]
+  name_desc:
+    option: "Name - Descending"
+    names:
+      - "Test.allTheThings() T-Shirt"
+      - "Sauce Labs Onesie"
+      - "Sauce Labs Fleece Jacket"
+      - "Sauce Labs Bolt T-Shirt"
+      - "Sauce Labs Bike Light"
+      - "Sauce Labs Backpack"
+    prices: ["$15.99", "$7.99", "$49.99", "$15.99", "$9.99", "$29.99"]
+  price_asc:
+    option: "Price - Ascending"
+    names:
+      - "Sauce Labs Onesie"
+      - "Sauce Labs Bike Light"
+      - "Sauce Labs Bolt T-Shirt"
+      - "Test.allTheThings() T-Shirt"
+      - "Sauce Labs Backpack"
+      - "Sauce Labs Fleece Jacket"
+    prices: ["$7.99", "$9.99", "$15.99", "$15.99", "$29.99", "$49.99"]
+  price_desc:
+    option: "Price - Descending"
+    names:
+      - "Sauce Labs Fleece Jacket"
+      - "Sauce Labs Backpack"
+      - "Sauce Labs Bolt T-Shirt"
+      - "Test.allTheThings() T-Shirt"
+      - "Sauce Labs Bike Light"
+      - "Sauce Labs Onesie"
+    prices: ["$49.99", "$29.99", "$15.99", "$15.99", "$9.99", "$7.99"]
+
+sort_options:
+  - "Name - Ascending"
+  - "Name - Descending"
+  - "Price - Ascending"
+  - "Price - Descending"
+
+# 详情页抽查数据
+detail_samples:
+  - id: 1
+    name: "Sauce Labs Backpack"
+    price: "$29.99"
+    desc_keyword: "carry.allTheThings()"
+    color_count: 4
+  - id: 4
+    name: "Sauce Labs Fleece Jacket"
+    price: "$49.99"
+    desc_keyword: "quarter-zip fleece jacket"
+    color_count: 1

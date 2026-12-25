@@ -1,0 +1,15 @@
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+
+# 测试运行产物（每次执行会重新生成）
+report/
+logs/
+extract.yaml
+
+# IDE
+.idea/
+.vscode/

@@ -1,0 +1,30 @@
+# 结算 - 收货地址测试数据（文案来自 App 源码 src/config/translations/en.ts）
+
+# 注意：取值刻意与页面占位符（Rebecca Winter / Mandorley 112 / Entrance 1 / Truro / Cornwall / 89750 /
+# United Kingdom）全部不同——TextInput 的 text 属性在「未输入」时显示占位符，同值会导致回显断言失真。
+valid:
+  full_name: "Alex Morgan"
+  address_line1: "221B Baker Street"
+  address_line2: "Flat 2"
+  city: "London"
+  state: "Greater London"
+  zip: "NW16XE"
+  country: "United States"
+
+# 五个必填项：字段 key、页面标签（用于拼接 testID）、空值错误文案
+required_fields:
+  - key: full_name
+    label: "Full Name"
+    error: "Please provide your full name."
+  - key: address_line1
+    label: "Address Line 1"
+    error: "Please provide your address."
+  - key: city
+    label: "City"
+    error: "Please provide your city."
+  - key: zip
+    label: "Zip Code"
+    error: "Please provide your zip code."
+  - key: country
+    label: "Country"
+    error: "Please provide your country."

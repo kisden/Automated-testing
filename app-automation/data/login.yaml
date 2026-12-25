@@ -1,0 +1,51 @@
+# 登录模块测试数据
+# 账号来自被测 App 源码 src/utils/Constants.ts：
+#   STANDARD_USER = bob@example.com / LOCKED_OUT_USER = alice@example.com / VALID_PASSWORD = 10203040
+
+accounts:
+  standard:
+    username: "bob@example.com"
+    password: "10203040"
+  locked:
+    username: "alice@example.com"
+    password: "10203040"
+
+# 页面文案（src/config/translations/en.ts -> login.errors）
+messages:
+  username_required: "Username is required"
+  password_required: "Password is required"
+  locked_out: "Sorry, this user has been locked out."
+  no_match: "Provided credentials do not match any user in this service."
+
+# 异常登录场景（等价类划分：用户名不存在 / 密码错误 / 锁定账号 / 必填为空）
+negative_cases:
+  - case_id: "L03"
+    title: "锁定账号登录失败，提示账号被锁定"
+    username: "alice@example.com"
+    password: "10203040"
+    expected_error: "Sorry, this user has been locked out."
+    error_type: "generic"
+  - case_id: "L04"
+    title: "密码错误登录失败，提示凭据不匹配"
+    username: "bob@example.com"
+    password: "wrong-password"
+    expected_error: "Provided credentials do not match any user in this service."
+    error_type: "generic"
+  - case_id: "L05"
+    title: "用户名不存在登录失败，提示凭据不匹配"
+    username: "nobody@example.com"
+    password: "10203040"
+    expected_error: "Provided credentials do not match any user in this service."
+    error_type: "generic"
+  - case_id: "L06"
+    title: "用户名为空提交，提示 Username is required"
+    username: ""
+    password: "10203040"
+    expected_error: "Username is required"
+    error_type: "username"
+  - case_id: "L07"
+    title: "密码为空提交，提示 Password is required"
+    username: "bob@example.com"
+    password: ""
+    expected_error: "Password is required"
+    error_type: "password"

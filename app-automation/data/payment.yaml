@@ -1,0 +1,33 @@
+# 结算 - 支付信息测试数据（校验规则来自 App 源码 card-validator）
+# 说明：卡片字段在输入过程中自动格式化（卡号 4 位一组、有效期 MM/YY），因此这里存原始按键字符
+
+# 取值与页面占位符（Rebecca Winter / 3258 1265 7568 789 / 03/25 / 123）错开，回显断言才有意义
+valid:
+  cardholder: "Alex Morgan"
+  card_number: "4242424242424242"   # Visa 测试卡，Luhn 校验通过
+  expiry: "1230"                    # 输入后格式化为 12/30
+  cvv: "456"
+
+invalid_cases:
+  - case_id: "Y03"
+    title: "卡号非法（Luhn 校验失败）提示 Value looks invalid."
+    field_key: "card_number"
+    field_label: "Card Number"
+    value: "1234567890123456"       # 输入后格式化为 1234 5678 9012 3456，Luhn 校验不通过
+    expected_error: "Value looks invalid."
+  - case_id: "Y04"
+    title: "有效期已过期提示 Value looks invalid."
+    field_key: "expiry"
+    field_label: "Expiration Date"
+    value: "0120"                   # 格式化为 01/20，早于当前时间
+    expected_error: "Value looks invalid."
+  - case_id: "Y05"
+    title: "安全码不足 3 位提示 Value looks invalid."
+    field_key: "cvv"
+    field_label: "Security Code"
+    value: "12"
+    expected_error: "Value looks invalid."
+
+# 缺陷关联（详见 BUG_REPORT.md）：
+#   Y03/Y04 首次提交被拦截，但错误提示被清空、第二次点击 Review Order 可绕过校验 -> BUG-APP-001
+#   Y05 安全码 2 位时无任何错误提示且可直接提交 -> BUG-APP-002

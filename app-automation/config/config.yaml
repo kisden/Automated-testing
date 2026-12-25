@@ -1,0 +1,45 @@
+# ============================================================
+# My Demo App 移动端自动化测试 - 全局配置
+# 所有环境相关参数集中在此，用例代码不写死设备/包名/超时
+# ============================================================
+
+appium:
+  # Appium Server 地址（Appium 4 默认 base path 为 /）
+  server_url: "http://127.0.0.1:4723"
+  # 单条命令最长等待时间（秒），防止设备断开后会话无限挂起
+  new_command_timeout: 180
+
+device:
+  platform_name: "Android"
+  automation_name: "UiAutomator2"
+  device_name: "Android Emulator"
+  platform_version: "13"
+  # 设备序列号（adb devices 第一列）；留空表示自动使用第一台在线设备
+  udid: ""
+  app_package: "com.saucelabs.mydemoapp.rn"
+  app_activity: ".MainActivity"
+  # 被测 APK（相对项目根目录）
+  app_path: "app/Android-MyDemoAppRN.1.3.0.build-244.apk"
+  # false: 直接启动设备上已安装的 App（默认，速度快）
+  # true : 每次会话开始时按 app_path 安装/覆盖安装 APK
+  reinstall_app: false
+  no_reset: true
+  auto_grant_permissions: true
+  language: "en"
+  locale: "US"
+
+# 显式等待超时（秒）
+timeout:
+  explicit: 15      # 常规元素等待 / 断言轮询上限
+  short: 5          # 等待元素消失、弹窗关闭等轻量场景
+  app_launch: 30    # App 冷启动
+
+# 用例之间的状态重置策略
+reset:
+  # clear_app: 每条用例前清空 App 数据（AsyncStorage 等）并冷启动，保证用例相互独立
+  # none     : 不重置（本地调试单条用例时可用）
+  mode: "clear_app"
+
+android:
+  # 留空时依次从 PATH、ANDROID_HOME、ANDROID_SDK_ROOT 查找 adb
+  adb_path: ""

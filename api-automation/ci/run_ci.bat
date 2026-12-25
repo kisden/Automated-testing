@@ -1,8 +1,9 @@
 @echo off
 rem CI entry for Jenkins freestyle job (ASCII only, keep it that way)
+rem Always runs from the project root (parent of this ci\ folder), even when the job checks out
+rem the whole repository workspace and this project lives in a sub-directory (api-automation\).
 setlocal
-if "%WORKSPACE%"=="" set "WORKSPACE=%CD%"
-cd /d "%WORKSPACE%"
+cd /d "%~dp0.."
 
 if "%PYTHON_EXE%"=="" set "PYTHON_EXE=python"
 
@@ -11,7 +12,7 @@ set "PYTHONPATH="
 set "PYTHONHOME="
 set "PYTHONSTARTUP="
 
-echo [CI] Workspace: %CD%
+echo [CI] Project dir: %CD%
 echo [CI] Python: %PYTHON_EXE%
 echo [CI] Step 1/2: run pytest
 "%PYTHON_EXE%" -m pytest -q ./testcase --alluredir=./report/temp --clean-alluredir --junitxml=./report/results.xml
