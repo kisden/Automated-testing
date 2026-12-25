@@ -127,7 +127,7 @@ allure open ./report/html
   - JUnit 解析 `api-automation/report/results.xml`，3 条失败用例使构建标记为 **UNSTABLE**（非 ERROR），保留用例明细；
   - Allure Jenkins Plugin 读取 `api-automation/report/temp`，报告挂到构建页（`/job/api-automation-regression/<build>/allure/`）；
   - `api-automation/report/html/**` 归档为构建产物。
-- **最近一次构建**：__API_BUILD_LINE__
+- **最近一次构建**：**#17**（2026-12-25 从 GitHub `main` 拉取仓库后执行：30 条用例 **27 通过 / 3 失败**，UNSTABLE，Jenkins 用时 13.3s、其中 pytest 2.37s；JUnit 用例明细、`/allure/` 报告与 `report/html/**` 归档均已发布）
 
 > 说明：Jenkins 本身、插件与 `ci/run_ci.bat` 所需的 Python/Java 路径属于本地环境配置，不在本仓库中；`ci/run_ci.bat` 已做 ASCII 化并清理 `PYTHONPATH` 等外部环境变量，保证可重复执行。
 

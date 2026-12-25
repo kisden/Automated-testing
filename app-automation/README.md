@@ -128,7 +128,7 @@ config/config.yaml + data/*.yaml  →  Appium 4.1.0 + UiAutomator2  →  Android
   - `ci\jenkins_build.bat`：模拟器 `emulator-5554` 不在线则无界面启动 AVD `mydemo_api33` 并等待 `sys.boot_completed=1`（关闭动画）；Appium 未 ready 则启动并等待 `127.0.0.1:4723/status`；`BUILD_ID=dontKillMe` 让二者在构建后保留复用；最后调用 `ci\run_ci.bat`
   - `ci\run_ci.bat`：清理旧结果 → `pytest -q ./testcase --alluredir=report\runs\ci\allure-results --junitxml=report\runs\ci\junit.xml` → 始终 `exit 0`
 - **结果发布**：JUnit 解析 `app-automation/report/runs/ci/junit.xml`（3 条已知缺陷失败 → **UNSTABLE**）；Allure 插件发布到 `/job/app-automation-regression/<构建号>/allure/`；归档 `app-automation/report/allure-jenkins/**`
-- **最近一次构建**：__APP_BUILD_LINE__
+- **最近一次构建**：**#3**（2026-12-25 从 GitHub `main` 拉取仓库后执行：模拟器冷启动 28s → Appium 就绪 → 54 条用例 **51 通过 / 3 失败**（BUG-APP-001 ×2、BUG-APP-002 ×1），UNSTABLE；Jenkins 总用时 19 分 09 秒（1149.0s），其中 pytest 18 分 06 秒（1086.98s）；JUnit 用例明细、`/allure/` 报告与归档产物均已发布）
 
 > Jenkins 本体、插件、`C:\jrun` 目录联接（本地 `project` 的 ASCII 别名）、`C:\jrun\.venv`、`C:\jrun\tools` 为本机环境脚手架，不在仓库内；路径均可用环境变量 `ANDROID_HOME` / `PYTHON_EXE` / `APPIUM_NODE_DIR` / `AVD_NAME` 覆盖。详细说明见 [`docs/使用说明书.md`](./docs/使用说明书.md) 第 12 章。
 

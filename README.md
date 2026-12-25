@@ -30,11 +30,13 @@ Automated-testing/
 
 | 任务 | 对应项目 | 构建目录 | 触发 | 结果发布 | 最近构建 |
 |---|---|---|---|---|---|
-| `api-automation-regression` | api-automation | `api-automation/` | SCM 轮询 `H/5 * * * *` + 每日 `H 2 * * *` | JUnit `api-automation/report/results.xml`、Allure `api-automation/report/temp` → `/job/api-automation-regression/<n>/allure/` | __API_BUILD_LINE__ |
-| `app-automation-regression` | app-automation | `app-automation/` | 每日 `H 2 * * *` + 手动 Build Now | JUnit `app-automation/report/runs/ci/junit.xml`、Allure `.../runs/ci/allure-results` → `/job/app-automation-regression/<n>/allure/` | __APP_BUILD_LINE__ |
+| `api-automation-regression` | api-automation | `api-automation/` | SCM 轮询 `H/5 * * * *` + 每日 `H 2 * * *` | JUnit `api-automation/report/results.xml`、Allure `api-automation/report/temp` → `/job/api-automation-regression/<n>/allure/` | **#17**（30 条：27 通过 / 3 失败，UNSTABLE，13.3s） |
+| `app-automation-regression` | app-automation | `app-automation/` | 每日 `H 2 * * *` + 手动 Build Now | JUnit `app-automation/report/runs/ci/junit.xml`、Allure `.../runs/ci/allure-results` → `/job/app-automation-regression/<n>/allure/` | **#3**（54 条：51 通过 / 3 失败，UNSTABLE，19 分 09 秒） |
 
 - 两个项目各有 3 条「按期望断言的已知缺陷用例」，所以构建结果是 **UNSTABLE**（用例失败 → JUnit 标记 UNSTABLE，构建流程与 Allure 报告仍正常完成），不是构建错误。
 - app 任务的 `ci/jenkins_build.bat` 会自动拉起无界面模拟器（AVD `mydemo_api33`）与 Appium Server（127.0.0.1:4723），`BUILD_ID=dontKillMe` 使二者在构建结束后保留、下次构建直接复用。
+- 以上两次构建均为 2026-12-25 从 GitHub `main` 拉取仓库后真实执行的结果，Jenkins 重启后记录仍可正常打开（构建页、JUnit 用例明细、`/allure/` 报告、归档产物）。
+- 本地启动 Jenkins 的 `start_jenkins.bat` 需带 `--add-opens java.base/java.lang.ref=ALL-UNNAMED` 与 `-Dhudson.util.RobustReflectionConverter.SAFE_TYPES_WITH_OBJECT_FIELDS=java.lang.ref.Reference` 两个参数，否则 Allure 插件的构建记录无法保存/重载（脚本已配置好，属本地环境脚手架，不入库）。
 
 ## 快速入口
 
